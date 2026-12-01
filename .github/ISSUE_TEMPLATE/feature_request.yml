@@ -1,0 +1,30 @@
+name: Feature request
+description: Suggest an idea for ContextMenu Studio
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: What are you trying to achieve? What is annoying or missing today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What would you like to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Windows constraints
+      description: Some things classic context menus simply cannot do (separators in arbitrary spots, true custom ordering of third party verbs, editing Windows 11 modern entries via registry). Are you OK with an honest scoping?
+      options:
+        - label: I understand the feature may be limited by documented Windows behavior
+          required: true

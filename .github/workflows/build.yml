@@ -1,0 +1,108 @@
+name: Build & Test
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        architecture: [x64, arm64]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore ContextMenuStudio.slnx
+
+      - name: Build
+        run: dotnet build ContextMenuStudio.slnx -c Release --no-restore
+
+      - name: Test
+        run: dotnet test tests/ContextMenuStudio.Tests -c Release --no-build --logger trx
+
+      - name: Publish (self-contained)
+        run: >
+          dotnet publish src/ContextMenuStudio.App -c Release -r win-${{ matrix.architecture }}
+          --self-contained true -o publish/${{ matrix.architecture }}
+          /p:Version=1.0.0.${{ github.run_number }}
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: contextmenu-studio-${{ matrix.architecture }}
+          path: publish/${{ matrix.architecture }}/
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Download x64 artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: contextmenu-studio-x64
+          path: publish/x64
+
+      - name: Download arm64 artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: contextmenu-studio-arm64
+          path: publish/arm64
+
+      - name: Create portable ZIPs
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          Compress-Archive -Path publish/x64/* -DestinationPath artifacts/ContextMenuStudio-${{ github.ref_name }}-x64-portable.zip
+          Compress-Archive -Path publish/arm64/* -DestinationPath artifacts/ContextMenuStudio-${{ github.ref_name }}-arm64-portable.zip
+
+      - name: Build installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (Test-Path $iscc) {
+            & $iscc /DAppVersion=${{ github.ref_name }} /DSourceDir=..\publish\x64 installer\installer.iss
+          } else {
+            Write-Host "Inno Setup not found; skipping EXE installer"
+          }
+
+      - name: Build MSI (WiX)
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix
+          wix extension add -g WixToolset.UI.wixext
+          $version = "${{ github.ref_name }}".TrimStart('v')
+          wix build -arch x64 -define "SourceDir=publish/x64" -define "AppVersion=$version" `
+            -o "artifacts/ContextMenuStudio-$version-x64.msi" installer/msi/ContextMenuStudio.wxs `
+            -ext WixToolset.UI.wixext
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/*.zip
+            artifacts/*.msi
+            installer/output/*.exe
+          generate_release_notes: true

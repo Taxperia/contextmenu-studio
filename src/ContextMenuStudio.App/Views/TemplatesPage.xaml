@@ -1,0 +1,79 @@
+<UserControl x:Class="ContextMenuStudio.App.Views.TemplatesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="24,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Style="{StaticResource PageTitleText}" Text="{Binding Loc[templates.title]}" />
+            <TextBlock Style="{StaticResource SubtitleText}" Text="{Binding Loc[templates.subtitle]}" Margin="0,4,0,0" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,14,0,0">
+            <RadioButton GroupName="cat" Style="{StaticResource StandardButton}" Margin="0,0,8,0"
+                         IsChecked="{Binding SelectedCategory, Converter={StaticResource EnumEqualityConverter}, ConverterParameter=SoftwareDevelopment}"
+                         Content="{Binding Loc[templates.catDev]}" />
+            <RadioButton GroupName="cat" Style="{StaticResource StandardButton}" Margin="0,0,8,0"
+                         IsChecked="{Binding SelectedCategory, Converter={StaticResource EnumEqualityConverter}, ConverterParameter=FileManagement}"
+                         Content="{Binding Loc[templates.catFiles]}" />
+            <RadioButton GroupName="cat" Style="{StaticResource StandardButton}" Margin="0,0,8,0"
+                         IsChecked="{Binding SelectedCategory, Converter={StaticResource EnumEqualityConverter}, ConverterParameter=SystemTools}"
+                         Content="{Binding Loc[templates.catSystem]}" />
+            <RadioButton GroupName="cat" Style="{StaticResource StandardButton}"
+                         IsChecked="{Binding SelectedCategory, Converter={StaticResource EnumEqualityConverter}, ConverterParameter=MediaTools}"
+                         Content="{Binding Loc[templates.catMedia]}" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Margin="0,14,0,0">
+            <ItemsControl ItemsSource="{Binding Cards}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CardBorder}" Width="330" Margin="0,0,12,12">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding CategoryGlyph}" FontFamily="Segoe MDL2 Assets" FontSize="18"
+                                               Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding Description}" Style="{StaticResource CaptionText}" Margin="0,8,0,8"
+                                           MinHeight="34" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding DependencyText}" FontSize="11"
+                                           Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,10">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding DependenciesAvailable}" Value="False">
+                                                    <Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <Button Style="{StaticResource PrimaryButton}" Command="{Binding DataContext.InstallCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" Content="{Binding Loc[templates.install], RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        Visibility="{Binding IsInstalled, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
+                                <Button Style="{StaticResource DangerButton}" Command="{Binding DataContext.UninstallAsyncCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" Content="{Binding Loc[templates.uninstall], RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVisibilityConverter}}" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <ProgressBar Grid.Row="2" Style="{StaticResource AccentProgressBar}" IsIndeterminate="True"
+                     VerticalAlignment="Top" Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}" />
+    </Grid>
+</UserControl>

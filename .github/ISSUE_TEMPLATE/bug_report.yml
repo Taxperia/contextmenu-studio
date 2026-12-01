@@ -1,0 +1,71 @@
+name: Bug report
+description: Report a problem with ContextMenu Studio
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please fill in the details below.
+        Never paste full registry exports of unrelated keys — only what the template asks for.
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Shown on the About page (e.g. 1.0.0)
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Windows version
+      description: e.g. Windows 11 23H2 build 22631, or Windows 10 22H2 build 19045
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Menu Manager
+        - Menu Creator
+        - Visual Editor
+        - Templates
+        - Clean Up & Analyze
+        - Profiles
+        - Registry Editor
+        - Backup & Restore
+        - History
+        - Settings / Language
+        - Update system
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See error
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include error dialogs verbatim.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log output
+      description: |
+        From %LOCALAPPDATA%\ContextMenuStudio\Logs\cms-log.jsonl — only the lines around the failure.

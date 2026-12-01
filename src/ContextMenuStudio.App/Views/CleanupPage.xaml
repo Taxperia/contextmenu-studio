@@ -1,0 +1,112 @@
+<UserControl x:Class="ContextMenuStudio.App.Views.CleanupPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="24,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid>
+            <StackPanel>
+                <TextBlock Style="{StaticResource PageTitleText}" Text="{Binding Loc[cleanup.title]}" />
+                <TextBlock Style="{StaticResource SubtitleText}" Text="{Binding Loc[cleanup.subtitle]}" Margin="0,4,0,0" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <Button Style="{StaticResource StandardButton}" Command="{Binding CancelScanCommand}"
+                        Content="{Binding Loc[common.cancel]}" IsEnabled="{Binding IsScanning}" />
+                <Button Style="{StaticResource PrimaryButton}" Command="{Binding ScanAsyncCommand}" Margin="8,0,0,0"
+                        Content="{Binding Loc[cleanup.scanNow]}" />
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding ScannedCount, StringFormat={}{0} scanned}" Style="{StaticResource CaptionText}" VerticalAlignment="Center" />
+                    <Border Background="{StaticResource SubtleFillBrush}" CornerRadius="4" Padding="8,3" Margin="14,0,0,0">
+                        <TextBlock Text="{Binding ErrorCount, StringFormat={}{0} errors}" FontSize="11.5" Foreground="{StaticResource ErrorBrush}" />
+                    </Border>
+                    <Border Background="{StaticResource SubtleFillBrush}" CornerRadius="4" Padding="8,3" Margin="8,0,0,0">
+                        <TextBlock Text="{Binding WarningCount, StringFormat={}{0} warnings}" FontSize="11.5" Foreground="{StaticResource WarningBrush}" />
+                    </Border>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Style="{StaticResource StandardButton}" Command="{Binding SelectAllErrorsCommand}"
+                            Content="{Binding Loc[cleanup.selectAllErrors]}" />
+                    <Button Style="{StaticResource DangerButton}" Command="{Binding FixSelectedAsyncCommand}" Margin="8,0,0,0"
+                            Content="{Binding Loc[cleanup.fixSelected]}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2">
+            <Border Style="{StaticResource CardBorder}" Margin="0,12,0,0" Padding="4">
+                <ListBox ItemsSource="{Binding Issues}" BorderThickness="0" Background="Transparent"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource RowListBoxItem}" />
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <CheckBox Style="{StaticResource AppCheckBox}" IsChecked="{Binding IsSelected}"
+                                          VerticalAlignment="Center" Margin="0,0,12,0" />
+                                <StackPanel Grid.Column="1">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding SeverityText}" FontSize="11" FontWeight="Bold">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{StaticResource InfoBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Severity}" Value="Error">
+                                                            <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Severity}" Value="Warning">
+                                                            <Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding EntryName}" FontSize="13" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextPrimaryBrush}" Margin="10,0,0,0" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding Message}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                                               TextWrapping="Wrap" Margin="0,3,0,0" />
+                                    <TextBlock Text="{Binding Target}" FontSize="10.5" FontFamily="Consolas"
+                                               Foreground="{StaticResource TextDisabledBrush}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
+                                    <TextBlock Text="{Binding Recommendation}" FontSize="11" Foreground="{StaticResource InfoBrush}"
+                                               TextWrapping="Wrap" Margin="0,3,0,0"
+                                               Visibility="{Binding Recommendation, Converter={StaticResource NullToCollapsedConverter}}" />
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+
+            <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1"
+                    CornerRadius="8" Padding="24" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Visibility="{Binding HasResults, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+                <StackPanel>
+                    <TextBlock Text="&#xE945;" FontFamily="Segoe MDL2 Assets" FontSize="36" HorizontalAlignment="Center"
+                               Foreground="{StaticResource TextSecondaryBrush}" />
+                    <TextBlock Style="{StaticResource SubtitleText}" Text="{Binding Loc[cleanup.emptyState]}" Margin="0,10,0,0"
+                               HorizontalAlignment="Center" TextAlignment="Center" MaxWidth="420" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

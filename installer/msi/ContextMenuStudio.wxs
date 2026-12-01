@@ -1,0 +1,49 @@
+<!-- ContextMenu Studio MSI authoring (WiX v5).
+     Build:
+       dotnet tool install --global wix
+       wix extension add -g WixToolset.UI.wixext
+       wix build -arch x64 -define SourceDir=<publish output> -o ContextMenuStudio.msi ContextMenuStudio.wxs -ext WixToolset.UI.wixext -->
+<?define AppVersion = "1.0.0" ?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="ContextMenu Studio"
+           Manufacturer="ContextMenu Studio Contributors"
+           Version="$(AppVersion)"
+           UpgradeCode="6D4F9A2E-3B51-4E77-9C0A-1F2E3D4C5B6A"
+           Scope="perUser"
+           InstallerVersion="500">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.exe" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/Taxperia/contextmenu-studio" />
+
+    <Icon Id="AppIcon.exe" SourceFile="$(SourceDir)\ContextMenuStudio.exe" />
+
+    <!-- Per-user install into LocalAppData\Programs -->
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsDir" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="ContextMenu Studio">
+          <Component Id="StartMenuShortcut" Guid="B7E31A44-8C52-4E1F-9D2B-A1B2C3D4E5F6">
+            <Shortcut Id="AppShortcut"
+                      Name="ContextMenu Studio"
+                      Target="[INSTALLFOLDER]ContextMenuStudio.exe"
+                      WorkingDirectory="INSTALLFOLDER" />
+            <RemoveFolder Id="CleanupStartMenuDir" Directory="StartMenuDir" On="uninstall" />
+            <RegistryValue Root="HKCU" Key="Software\ContextMenuStudio\Installer"
+                           Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="StartMenuDir" Name="ContextMenu Studio" />
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="ContextMenu Studio" Level="1">
+      <Files Include="$(SourceDir)\**" Directory="INSTALLFOLDER" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+
+    <ui:WixUI Id="WixUI_Minimal" />
+  </Package>
+</Wix>

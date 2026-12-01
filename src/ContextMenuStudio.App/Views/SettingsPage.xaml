@@ -1,0 +1,98 @@
+<UserControl x:Class="ContextMenuStudio.App.Views.SettingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24,20">
+        <StackPanel MaxWidth="860" HorizontalAlignment="Left">
+            <TextBlock Style="{StaticResource PageTitleText}" Text="{Binding Loc[settings.title]}" />
+            <TextBlock Style="{StaticResource SubtitleText}" Text="{Binding Loc[settings.subtitle]}" Margin="0,4,0,16" />
+
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionHeaderText}" Text="{Binding Loc[settings.appearanceSection]}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="{Binding Loc[settings.theme]}" Style="{StaticResource BodyText}" Margin="0,0,0,12" />
+                        <ComboBox Grid.Row="0" Grid.Column="1" Style="{StaticResource InputComboBox}" Width="220" HorizontalAlignment="Left"
+                                  ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" DisplayMemberPath="Label" Margin="0,0,0,12" />
+                        <TextBlock Grid.Row="1" Text="{Binding Loc[settings.language]}" Style="{StaticResource BodyText}" Margin="0,0,0,12" />
+                        <ComboBox Grid.Row="1" Grid.Column="1" Style="{StaticResource InputComboBox}" Width="220" HorizontalAlignment="Left"
+                                  ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" DisplayMemberPath="Label" Margin="0,0,0,12" />
+                        <TextBlock Grid.Row="2" Text="{Binding Loc[settings.accent]}" Style="{StaticResource BodyText}" VerticalAlignment="Center" />
+                        <ItemsControl Grid.Row="2" Grid.Column="1" ItemsSource="{Binding AccentChoices}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <RadioButton GroupName="accent" Margin="0,0,10,10" Cursor="Hand" Checked="OnAccentChecked">
+                                        <RadioButton.Template>
+                                            <ControlTemplate TargetType="RadioButton">
+                                                <Border Width="28" Height="28" CornerRadius="14" Background="{Binding}"
+                                                        BorderBrush="{StaticResource StrokeBrush}" BorderThickness="2" />
+                                            </ControlTemplate>
+                                        </RadioButton.Template>
+                                    </RadioButton>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionHeaderText}" Text="{Binding Loc[settings.backupSection]}" />
+                    <CheckBox Style="{StaticResource AppCheckBox}" Content="{Binding Loc[settings.autoBackup]}"
+                              IsChecked="{Binding AutoBackup}" Margin="0,0,0,12" />
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <TextBlock Text="{Binding Loc[settings.retentionDays]}" Style="{StaticResource BodyText}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <TextBox Style="{StaticResource InputTextBox}" Width="80" Text="{Binding BackupRetentionDays}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding Loc[settings.backupDir]}" Style="{StaticResource BodyText}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <TextBox Style="{StaticResource InputTextBox}" Width="360" Text="{Binding BackupDirectory}" IsReadOnly="True" />
+                        <Button Style="{StaticResource StandardButton}" Command="{Binding PickBackupDirectoryCommand}" Margin="8,0,0,0"
+                                Content="{Binding Loc[settings.changeDir]}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionHeaderText}" Text="{Binding Loc[settings.generalSection]}" />
+                    <CheckBox Style="{StaticResource AppCheckBox}" Content="{Binding Loc[settings.runAtStartup]}"
+                              IsChecked="{Binding RunAtStartup}" Margin="0,0,0,12" />
+                    <CheckBox Style="{StaticResource AppCheckBox}" Content="{Binding Loc[settings.notifications]}"
+                              IsChecked="{Binding ShowNotifications}" Margin="0,0,0,12" />
+                    <CheckBox Style="{StaticResource AppCheckBox}" Content="{Binding Loc[settings.animations]}"
+                              IsChecked="{Binding Animations}" Margin="0,0,0,12" />
+                    <CheckBox Style="{StaticResource AppCheckBox}" Content="{Binding Loc[settings.devMode]}"
+                              IsChecked="{Binding DeveloperMode}" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionHeaderText}" Text="{Binding Loc[settings.updatesSection]}" />
+                    <CheckBox Style="{StaticResource AppCheckBox}" Content="{Binding Loc[settings.checkUpdates]}"
+                              IsChecked="{Binding CheckUpdatesOnStartup}" Margin="0,0,0,12" />
+                    <CheckBox Style="{StaticResource AppCheckBox}" Content="{Binding Loc[settings.betaChannel]}"
+                              IsChecked="{Binding BetaChannel}" />
+                </StackPanel>
+            </Border>
+
+            <Button Style="{StaticResource DangerButton}" Command="{Binding ResetAsyncCommand}" HorizontalAlignment="Left"
+                    Content="{Binding Loc[settings.reset]}" Margin="0,16,0,24" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

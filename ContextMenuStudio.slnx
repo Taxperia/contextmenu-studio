@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/ContextMenuStudio.Core/ContextMenuStudio.Core.csproj" />
+  <Project Path="src/ContextMenuStudio.Infrastructure/ContextMenuStudio.Infrastructure.csproj" />
+  <Project Path="src/ContextMenuStudio.App/ContextMenuStudio.App.csproj" />
+  <Project Path="tests/ContextMenuStudio.Tests/ContextMenuStudio.Tests.csproj" />
+</Solution>
