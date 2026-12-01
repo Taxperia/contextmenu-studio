@@ -13,15 +13,14 @@
     </shell:WindowChrome.WindowChrome>
 
     <Window.Resources>
-        <!-- Localize the window title through the VM language binding -->
-        <Style x:Key="NavRailButton" TargetType="RadioButton">
+        <Style x:Key="NavRailItem" TargetType="ListBoxItem">
+            <Setter Property="AutomationProperties.Name" Value="{Binding Label}" />
             <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
             <Setter Property="FontSize" Value="12.5" />
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Focusable" Value="True" />
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="RadioButton">
+                    <ControlTemplate TargetType="ListBoxItem">
                         <Border x:Name="root" Background="Transparent" CornerRadius="8" Margin="8,1" Padding="10,8">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock x:Name="glyph" Text="{Binding Glyph}" FontFamily="Segoe MDL2 Assets"
@@ -34,7 +33,7 @@
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="root" Property="Background" Value="{StaticResource CardHoverBrush}" />
                             </Trigger>
-                            <Trigger Property="IsChecked" Value="True">
+                            <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="root" Property="Background" Value="{StaticResource SubtleFillBrush}" />
                                 <Setter TargetName="glyph" Property="Foreground" Value="{StaticResource AccentBrush}" />
                                 <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
@@ -96,29 +95,9 @@
                     BorderBrush="{StaticResource StrokeBrush}" BorderThickness="0,0,1,0">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <ListBox ItemsSource="{Binding Navigation}" SelectedItem="{Binding SelectedNav}"
+                             ItemContainerStyle="{StaticResource NavRailItem}"
                              BorderThickness="0" Background="Transparent" Margin="0,8,0,12"
-                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                        <ListBox.ItemContainerStyle>
-                            <Style TargetType="ListBoxItem">
-                                <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
-                                <Setter Property="AutomationProperties.Name" Value="{Binding Label}" />
-                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="ListBoxItem">
-                                            <ContentPresenter />
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
-                        </ListBox.ItemContainerStyle>
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <RadioButton Content="{Binding}" IsChecked="{Binding IsSelected, Mode=TwoWay}"
-                                             GroupName="nav" Style="{StaticResource NavRailButton}" />
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
                 </ScrollViewer>
             </Border>
 

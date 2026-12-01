@@ -28,9 +28,6 @@ public sealed partial class NavItemViewModel : ObservableObject
 
     private readonly Func<UserControl> _createPage;
 
-    [ObservableProperty]
-    private bool _isSelected;
-
     public UserControl CreatePage() => _createPage();
 }
 
@@ -112,11 +109,6 @@ public partial class MainViewModel : ObservableObject
         if (value is null)
         {
             return;
-        }
-
-        foreach (var nav in Navigation)
-        {
-            nav.IsSelected = nav == value;
         }
 
         CurrentPage = value.CreatePage();
