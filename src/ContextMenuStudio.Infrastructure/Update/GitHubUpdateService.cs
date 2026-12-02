@@ -64,8 +64,14 @@ public sealed class GitHubUpdateService : IUpdateService
             var available = latestVersion > current;
 
             var installer = latest.Assets?.FirstOrDefault(a =>
-                a.Name != null && (a.Name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
-                    || a.Name.EndsWith(".msi", StringComparison.OrdinalIgnoreCase)));
+                a.Name?.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) == true)
+                ?? latest.Assets?.FirstOrDefault(a =>
+                    a.Name?.EndsWith(".msi", StringComparison.OrdinalIgnoreCase) == true);
+            var digest = installer?.Digest;
+            const string digestPrefix = "sha256:";
+            var sha256 = digest is { Length: 71 } && digest.StartsWith(digestPrefix, StringComparison.OrdinalIgnoreCase)
+                ? digest[digestPrefix.Length..]
+                : null;
 
             return new UpdateCheckResult
             {
@@ -81,6 +87,7 @@ public sealed class GitHubUpdateService : IUpdateService
                     IsPrerelease = latest.PreRelease,
                     PublishedUtc = latest.PublishedAt?.ToUniversalTime() ?? DateTime.UtcNow,
                     InstallerUrl = installer?.BrowserDownloadUrl,
+                    InstallerSha256 = sha256,
                     InstallerSizeBytes = installer?.Size ?? 0,
                     HtmlUrl = latest.HtmlUrl ?? AppMetadata.RepositoryUrl + "/releases",
                 },
@@ -105,6 +112,12 @@ public sealed class GitHubUpdateService : IUpdateService
             return OperationResult<string>.Fail(ResultErrorCode.Unsupported, "The release has no downloadable installer.");
         }
 
+        if (update.InstallerSha256 is not { Length: 64 } || !update.InstallerSha256.All(Uri.IsHexDigit))
+        {
+            return OperationResult<string>.Fail(ResultErrorCode.VerificationFailed,
+                "GitHub did not provide a valid SHA-256 digest for the installer.");
+        }
+
         try
         {
             var targetFile = Path.Combine(Path.GetTempPath(),
@@ -127,10 +140,8 @@ public sealed class GitHubUpdateService : IUpdateService
                 progress.Report((received, total));
             }
 
-            // Integrity: GitHub release digests when provided, else our own SHA-256 for later display.
             var sha256 = await ComputeSha256Async(targetFile, cancellation);
-            if (!string.IsNullOrWhiteSpace(update.InstallerSha256)
-                && !sha256.Equals(update.InstallerSha256, StringComparison.OrdinalIgnoreCase))
+            if (!sha256.Equals(update.InstallerSha256, StringComparison.OrdinalIgnoreCase))
             {
                 File.Delete(targetFile);
                 return OperationResult<string>.Fail(ResultErrorCode.VerificationFailed,

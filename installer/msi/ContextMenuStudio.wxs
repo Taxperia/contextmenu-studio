@@ -1,9 +1,7 @@
-<!-- ContextMenu Studio MSI authoring (WiX v5).
-     Build:
-       dotnet tool install --global wix
-       wix extension add -g WixToolset.UI.wixext
-       wix build -arch x64 -define SourceDir=<publish output> -o ContextMenuStudio.msi ContextMenuStudio.wxs -ext WixToolset.UI.wixext -->
-<?define AppVersion = "1.0.0" ?>
+<!-- ContextMenu Studio MSI authoring (WiX v5). -->
+<?ifndef AppVersion ?>
+  <?define AppVersion = "1.0.0" ?>
+<?endif ?>
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
   <Package Name="ContextMenu Studio"
            Manufacturer="ContextMenu Studio Contributors"

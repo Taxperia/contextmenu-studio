@@ -1,5 +1,5 @@
 ; ContextMenu Studio — Inno Setup installer script
-; Build: ISCC /DAppVersion=v1.0.0 /DSourceDir=..\publish\x64 installer\installer.iss
+; Build: ISCC /DAppVersion=1.0.0 /DSourceDir=..\publish\x64 installer\installer.iss
 
 #define AppName "ContextMenu Studio"
 #define AppPublisher "ContextMenu Studio Contributors"
@@ -21,11 +21,12 @@ DefaultDirName={autopf}\ContextMenu Studio
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 OutputDir=output
-OutputBaseFilename=ContextMenuStudio-{#AppVersion}-setup
+OutputBaseFilename=ContextMenuStudio-{#AppVersion}-x64-setup
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
-ArchitecturesInstallIn64BitMode=x64 arm64
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 UninstallDisplayIcon={app}\{#AppExe}

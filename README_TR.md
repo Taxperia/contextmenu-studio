@@ -75,10 +75,10 @@ yönetici olarak çalışmaz).
 
 [Sürümler](https://github.com/Taxperia/contextmenu-studio/releases) sayfasından indirin:
 
-- **Kurulum dosyası (`.exe`)** — Başlat menüsü kısayolu, isteğe bağlı masaüstü kısayolu ve
+- **Kurulum dosyası (`.exe`, x64)** — Başlat menüsü kısayolu, isteğe bağlı masaüstü kısayolu ve
   temiz kaldırma (özel menü öğelerinizi koruma seçeneğiyle) sunan kullanıcı başına kurulum.
-- **MSI** — kurumsal dağıtım için.
-- **Portable ZIP** — kurulum olmadan her yerden çalıştırın.
+- **MSI (x64)** — kurumsal dağıtım için.
+- **Portable ZIP (x64 ve ARM64)** — ZIP'i açıp `ContextMenuStudio.exe` dosyasını çalıştırın.
 
 ## Kaynaktan derleme
 
@@ -99,7 +99,7 @@ dotnet publish src/ContextMenuStudio.App -c Release -r win-x64 --self-contained 
 ```
 
 GitHub Actions iş akışı (`.github/workflows/build.yml`) x64 ve ARM64 derlemelerini yapıp
-testleri çalıştırır ve portable ZIP + MSI + kurulum dosyası çıktılarını üretir.
+testleri çalıştırır. `v*` etiketlerinde portable ZIP, MSI ve EXE dosyalarını paketler.
 
 ## Proje yapısı
 

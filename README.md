@@ -72,10 +72,10 @@ with the minimum privileges required (the app itself never runs as administrator
 
 Download from [Releases](https://github.com/Taxperia/contextmenu-studio/releases):
 
-- **Installer (`.exe`)** — per-user install with Start menu shortcut, optional desktop
+- **Installer (`.exe`, x64)** — per-user install with Start menu shortcut, optional desktop
   shortcut and clean uninstall (with an option to keep your custom menu items).
-- **MSI** — for enterprise deployment.
-- **Portable ZIP** — run anywhere, no installation.
+- **MSI (x64)** — for enterprise deployment.
+- **Portable ZIP (x64 and ARM64)** — extract the ZIP and run `ContextMenuStudio.exe`.
 
 ## Building from source
 
@@ -95,8 +95,8 @@ dotnet publish src/ContextMenuStudio.App -c Release -r win-x64 --self-contained 
   -p:PublishSingleFile=false -o publish/x64
 ```
 
-The GitHub Actions workflow (`.github/workflows/build.yml`) builds x64 and ARM64,
-runs tests and produces the portable ZIP + MSI + installer artifacts.
+The GitHub Actions workflow (`.github/workflows/build.yml`) builds x64 and ARM64 and runs tests.
+For `v*` tags, it also packages the portable ZIPs, MSI and EXE setup as a release artifact.
 
 ## Project structure
 
